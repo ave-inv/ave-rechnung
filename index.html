@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AVE Rechnung</title>
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AVE Rechnung">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <img src="logo.png" alt="" class="toplogo" id="topLogo">
+  <div class="toptitle">Neue Rechnung</div>
+  <button class="iconbtn" id="btnHistory" aria-label="Rechnungen">🧾</button>
+  <button class="iconbtn" id="btnSettings" aria-label="Einstellungen">⚙️</button>
+</header>
+
+<main id="main">
+  <!-- Rechnungsangaben -->
+  <section class="card">
+    <div class="row2">
+      <label>Rechnungsdatum
+        <input type="date" id="invDate">
+      </label>
+      <label>Rechnungs-Nr.
+        <input type="text" id="invNo" inputmode="decimal">
+      </label>
+    </div>
+  </section>
+
+  <!-- Kunde -->
+  <section class="card">
+    <h2>Kunde</h2>
+    <div class="ac-wrap">
+      <label>Name / Firma
+        <input type="text" id="cName" autocomplete="off" placeholder="Tippen – bekannte Kunden erscheinen">
+      </label>
+      <div class="ac-list" id="acList" hidden></div>
+    </div>
+    <label>Adresse
+      <input type="text" id="cAddr" autocomplete="off" placeholder="Straße Nr., PLZ Ort">
+    </label>
+    <div class="row2">
+      <label>Kennzeichen
+        <input type="text" id="cPlate" autocomplete="off" autocapitalize="characters" placeholder="DEL AB 123">
+      </label>
+      <label>Modell
+        <input type="text" id="cModel" autocomplete="off" placeholder="z. B. VW Golf 8">
+      </label>
+    </div>
+    <label>E-Mail
+      <input type="email" id="cMail" autocomplete="off" inputmode="email" placeholder="kunde@beispiel.de">
+    </label>
+    <label>Anrede in der Mail <span class="small">(optional – sonst Kundenname)</span>
+      <input type="text" id="cGreet" autocomplete="off" placeholder="z. B. AMD Team / Herr Müller">
+    </label>
+  </section>
+
+  <!-- Leistungen -->
+  <section class="card">
+    <h2>Leistungen</h2>
+    <div id="items"></div>
+    <div class="row2">
+      <button class="btn secondary" id="btnAddItem">＋ Leistung</button>
+      <button class="btn secondary" id="btnAddDiscount">－ Rabatt / Bonus</button>
+    </div>
+  </section>
+
+  <!-- Zahlung -->
+  <section class="card">
+    <h2>Zahlungsart</h2>
+    <div class="seg" id="paySeg">
+      <button data-pay="bar">💶 Bar</button>
+      <button data-pay="ueberweisung">🏦 Überweisung</button>
+    </div>
+    <div class="total">Endsumme <span id="totalOut">0,00 €</span></div>
+  </section>
+
+  <button class="btn primary big" id="btnCreate">Rechnung erstellen</button>
+  <button class="btn ghost" id="btnReset">Formular leeren</button>
+</main>
+
+<!-- Ergebnis -->
+<div class="sheet" id="resultSheet" hidden>
+  <div class="sheet-inner">
+    <h2 id="resTitle">Rechnung erstellt ✅</h2>
+    <p id="resInfo" class="muted"></p>
+    <div id="resStatus" class="status" hidden></div>
+    <button class="btn primary big" id="resShare">📤 Per Mail teilen (Outlook)</button>
+    <button class="btn secondary big" id="resDraft" hidden>📥 Entwurf in Outlook anlegen</button>
+    <button class="btn secondary big" id="resSave">💾 PDF speichern / drucken</button>
+    <button class="btn ghost" id="resCopy">Mail-Text kopieren</button>
+    <button class="btn ghost" id="resClose">Fertig – neue Rechnung</button>
+  </div>
+</div>
+
+<!-- Verlauf -->
+<div class="panel" id="historyPanel" hidden>
+  <header class="topbar">
+    <button class="iconbtn" data-close aria-label="Zurück">←</button>
+    <div class="toptitle">Rechnungen</div>
+  </header>
+  <div class="panel-body">
+    <input type="search" id="histSearch" placeholder="Suchen (Name, Nr., Kennzeichen)">
+    <div id="histList"></div>
+  </div>
+</div>
+
+<!-- Einstellungen -->
+<div class="panel" id="settingsPanel" hidden>
+  <header class="topbar">
+    <button class="iconbtn" data-close aria-label="Zurück">←</button>
+    <div class="toptitle">Einstellungen</div>
+  </header>
+  <div class="panel-body">
+
+    <section class="card">
+      <h2>Leistungen &amp; Preise</h2>
+      <div id="svcList"></div>
+      <button class="btn secondary" id="btnSvcAdd">＋ Neue Leistung</button>
+    </section>
+
+    <section class="card">
+      <h2>Rechnungsnummer</h2>
+      <p class="muted small">Format MM.JJJJ.NNN – zählt pro Monat ab 001.</p>
+      <label>Letzte vergebene Nummer im Monat <b id="cntMonthLbl"></b>
+        <input type="number" id="cntValue" min="0" inputmode="numeric">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Firmendaten</h2>
+      <div class="logo-edit">
+        <img id="logoPreview" alt="Logo">
+        <div>
+          <label class="btn secondary filebtn">Logo ändern<input type="file" id="logoFile" accept="image/*" hidden></label>
+          <button class="btn ghost" id="logoReset">Standard-Logo</button>
+        </div>
+      </div>
+      <div id="companyFields"></div>
+    </section>
+
+    <section class="card">
+      <h2>Texte auf der Rechnung</h2>
+      <label>Hinweis bei Überweisung<textarea id="txtTransfer" rows="4"></textarea></label>
+      <label>Hinweis bei Barzahlung<textarea id="txtCash" rows="3"></textarea></label>
+      <label>Dankeszeile<textarea id="txtThanks" rows="2"></textarea></label>
+    </section>
+
+    <section class="card">
+      <h2>Mail-Vorlage</h2>
+      <p class="muted small">Platzhalter: <code>{Anrede}</code> <code>{Kundenname}</code> <code>{Rechnungsnummer}</code> <code>{Betrag}</code> <code>{Datum}</code></p>
+      <label>Betreff<input type="text" id="mailSubject"></label>
+      <label>Text<textarea id="mailBody" rows="9"></textarea></label>
+    </section>
+
+    <section class="card">
+      <h2>Outlook-Entwurf (optional)</h2>
+      <p class="muted small">Nur nötig, wenn Entwürfe automatisch in deinem Outlook-Postfach landen sollen. Anleitung: siehe ANLEITUNG.</p>
+      <p class="muted small" id="iosGraphHint" hidden>⚠️ Auf dem iPhone funktioniert die Microsoft-Anmeldung in der installierten App meist nicht zuverlässig. Empfehlung: Feld leer lassen und das Teilen-Menü nutzen.</p>
+      <label>Anwendungs-ID (Client-ID) aus Microsoft Entra
+        <input type="text" id="graphClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <label class="check"><input type="checkbox" id="graphAuto"> Nach „Rechnung erstellen“ automatisch Entwurf anlegen</label>
+      <p class="muted small">Weiterleitungs-URI für Microsoft: <code id="redirectUri"></code></p>
+      <div class="row2">
+        <button class="btn secondary" id="graphLogin">Bei Outlook anmelden</button>
+        <button class="btn ghost" id="graphLogout">Abmelden</button>
+      </div>
+      <div id="graphState" class="muted small"></div>
+    </section>
+
+    <section class="card">
+      <h2>Datensicherung</h2>
+      <p class="muted small">Alle Daten liegen nur auf diesem Handy. Sichere sie ab und zu (z. B. in OneDrive).</p>
+      <div class="row2">
+        <button class="btn secondary" id="btnExport">⬇️ Sichern</button>
+        <label class="btn secondary filebtn">⬆️ Wiederherstellen<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      </div>
+    </section>
+
+    <p class="muted small center">AVE Rechnung · Version <span id="appVersion"></span></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
