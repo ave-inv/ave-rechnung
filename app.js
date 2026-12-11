@@ -1,7 +1,7 @@
 /* AVE Rechnung – alle Daten bleiben lokal auf dem Gerät (localStorage). */
 'use strict';
 
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const STORE_KEY = 'ave.v1';
 const FORM_KEY = 'ave.form';
 const PENDING_KEY = 'ave.pendingDraft';
@@ -538,7 +538,7 @@ async function getPca() {
   const cid = S.graph.clientId.trim();
   if (!cid) throw new Error('Keine Client-ID eingetragen');
   if (pca && pcaFor === cid) return pca;
-  if (!window.msal) await loadScript('vendor/msal-browser.min.js');
+  if (!window.msal) await loadScript('msal-browser.min.js');
   pca = new msal.PublicClientApplication({
     auth: { clientId: cid, authority: 'https://login.microsoftonline.com/consumers', redirectUri: redirectUri() },
     cache: { cacheLocation: 'localStorage' },

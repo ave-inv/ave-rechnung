@@ -8,7 +8,7 @@ Ins Internet kommt nur das leere Programm. **Deine Kunden, Rechnungen und Preise
 ### Weg A: GitHub Pages (kostenlos, dauerhaft) – empfohlen
 1. Am PC auf **github.com** ein kostenloses Konto anlegen.
 2. Oben rechts **＋ → New repository**. Als Name `ave-rechnung` eintragen, **Public** auswählen und auf **Create repository** tippen.
-3. Auf der nächsten Seite **„uploading an existing file“** anklicken. Dann **alle Dateien und den Ordner `vendor`** aus dem Ordner `ave-rechnung` ins Fenster ziehen und auf **Commit changes** klicken.
+3. Auf der nächsten Seite **„uploading an existing file“** anklicken. Dann **alle Dateien** aus dem Ordner `ave-rechnung` ins Fenster ziehen und auf **Commit changes** klicken.
 4. Im Repository oben **Settings → Pages** öffnen. Unter „Branch“ **main** und **/(root)** auswählen und auf **Save** klicken.
 5. Nach 1–2 Minuten steht dort die Adresse, z. B. `https://deinname.github.io/ave-rechnung/`.
 

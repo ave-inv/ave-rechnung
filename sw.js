@@ -1,7 +1,7 @@
 // Offline-Cache: Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'ave-rechnung-v1.0.2';
+const CACHE = 'ave-rechnung-v1.0.3';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'logo.png',
-  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'vendor/jspdf.umd.min.js', 'vendor/msal-browser.min.js'];
+  'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'jspdf.umd.min.js', 'msal-browser.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
